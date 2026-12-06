@@ -6,6 +6,7 @@
 \setlength{\intextsep}{5pt plus 1pt minus 2pt}
 \setlength{\abovecaptionskip}{3pt}
 \setlength{\belowcaptionskip}{0pt}
+\setlength{\tabcolsep}{2.5pt}
 
 \begin{document}
 \title{Emotion, Genre, and Time Trends in Urdu Podcasts}
@@ -59,19 +60,19 @@ Across 562 clips, 77 transcripts changed between \texttt{originals/} and \texttt
 \centering
 \caption{Original vs.\ corrected transcripts (\texttt{task1\_original\_vs\_corrected.csv}).}
 \label{tab:task1}
-\footnotesize
+\scriptsize
 \begin{tabular}{lcccc}
 \toprule
-Experiment & Qwen F1 & Human F1 & Qwen UAR & Human UAR \\
+Experiment & Qwen F1 & Hum. F1 & Qwen UAR & Hum. UAR \\
 \midrule
-xlmr $|$ logreg $|$ orig & $0.097 \pm .000$ & $0.151 \pm .000$ & $0.144 \pm .000$ & $0.153 \pm .000$ \\
-xlmr $|$ logreg $|$ corr & $0.097 \pm .000$ & $0.145 \pm .000$ & $0.144 \pm .000$ & $0.147 \pm .000$ \\
-xlmr $|$ mlp $|$ orig & $0.102 \pm .013$ & $0.167 \pm .004$ & $0.142 \pm .001$ & $0.169 \pm .004$ \\
-xlmr $|$ mlp $|$ corr & $0.100 \pm .012$ & $\mathbf{0.172 \pm .002}$ & $0.141 \pm .000$ & $\mathbf{0.178 \pm .005}$ \\
-minilm $|$ logreg $|$ orig & $0.096 \pm .000$ & $0.168 \pm .000$ & $0.144 \pm .000$ & $0.173 \pm .000$ \\
-minilm $|$ logreg $|$ corr & $0.096 \pm .000$ & $0.139 \pm .000$ & $0.144 \pm .000$ & $0.145 \pm .000$ \\
-minilm $|$ mlp $|$ orig & $0.097 \pm .006$ & $0.169 \pm .009$ & $0.143 \pm .003$ & $0.172 \pm .009$ \\
-minilm $|$ mlp $|$ corr & $0.097 \pm .006$ & $0.166 \pm .004$ & $0.142 \pm .004$ & $0.171 \pm .003$ \\
+xlmr$|$logreg$|$orig & $.097\!\pm\!.000$ & $.151\!\pm\!.000$ & $.144\!\pm\!.000$ & $.153\!\pm\!.000$ \\
+xlmr$|$logreg$|$corr & $.097\!\pm\!.000$ & $.145\!\pm\!.000$ & $.144\!\pm\!.000$ & $.147\!\pm\!.000$ \\
+xlmr$|$mlp$|$orig & $.102\!\pm\!.013$ & $.167\!\pm\!.004$ & $.142\!\pm\!.001$ & $.169\!\pm\!.004$ \\
+xlmr$|$mlp$|$corr & $.100\!\pm\!.012$ & $\mathbf{.172\!\pm\!.002}$ & $.141\!\pm\!.000$ & $\mathbf{.178\!\pm\!.005}$ \\
+minilm$|$logreg$|$orig & $.096\!\pm\!.000$ & $.168\!\pm\!.000$ & $.144\!\pm\!.000$ & $.173\!\pm\!.000$ \\
+minilm$|$logreg$|$corr & $.096\!\pm\!.000$ & $.139\!\pm\!.000$ & $.144\!\pm\!.000$ & $.145\!\pm\!.000$ \\
+minilm$|$mlp$|$orig & $.097\!\pm\!.006$ & $.169\!\pm\!.009$ & $.143\!\pm\!.003$ & $.172\!\pm\!.009$ \\
+minilm$|$mlp$|$corr & $.097\!\pm\!.006$ & $.166\!\pm\!.004$ & $.142\!\pm\!.004$ & $.171\!\pm\!.003$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -92,22 +93,22 @@ Table~\ref{tab:task2_main} reports main 12-class and 7-class results. On human l
 \centering
 \caption{Main emotion classification results (\texttt{task2\_main.csv}).}
 \label{tab:task2_main}
-\footnotesize
+\scriptsize
 \begin{tabular}{lcccc}
 \toprule
-Experiment & Qwen F1 & Human F1 & Qwen UAR & Human UAR \\
+Experiment & Qwen F1 & Hum. F1 & Qwen UAR & Hum. UAR \\
 \midrule
-majority $|$ 12-class & $0.089 \pm .000$ & $0.129 \pm .000$ & $0.143 \pm .000$ & $0.150 \pm .000$ \\
-xlmr $|$ logreg $|$ 12-cls & $0.097 \pm .000$ & $0.145 \pm .000$ & $0.144 \pm .000$ & $0.147 \pm .000$ \\
-xlmr $|$ mlp $|$ 12-cls & $0.100 \pm .012$ & $\mathbf{0.172 \pm .002}$ & $0.141 \pm .000$ & $\mathbf{0.178 \pm .005}$ \\
-minilm $|$ logreg $|$ 12-cls & $0.096 \pm .000$ & $0.139 \pm .000$ & $0.144 \pm .000$ & $0.145 \pm .000$ \\
-minilm $|$ mlp $|$ 12-cls & $0.097 \pm .006$ & $0.166 \pm .004$ & $0.142 \pm .004$ & $0.171 \pm .003$ \\
+majority$|$12-cls & $.089\!\pm\!.000$ & $.129\!\pm\!.000$ & $.143\!\pm\!.000$ & $.150\!\pm\!.000$ \\
+xlmr$|$logreg$|$12-cls & $.097\!\pm\!.000$ & $.145\!\pm\!.000$ & $.144\!\pm\!.000$ & $.147\!\pm\!.000$ \\
+xlmr$|$mlp$|$12-cls & $.100\!\pm\!.012$ & $\mathbf{.172\!\pm\!.002}$ & $.141\!\pm\!.000$ & $\mathbf{.178\!\pm\!.005}$ \\
+minilm$|$logreg$|$12-cls & $.096\!\pm\!.000$ & $.139\!\pm\!.000$ & $.144\!\pm\!.000$ & $.145\!\pm\!.000$ \\
+minilm$|$mlp$|$12-cls & $.097\!\pm\!.006$ & $.166\!\pm\!.004$ & $.142\!\pm\!.004$ & $.171\!\pm\!.003$ \\
 \midrule
-majority $|$ 7-class & $0.156 \pm .000$ & $0.228 \pm .000$ & $0.250 \pm .000$ & $0.263 \pm .000$ \\
-xlmr $|$ logreg $|$ 7-cls & $0.169 \pm .000$ & $0.261 \pm .000$ & $0.251 \pm .000$ & $0.261 \pm .000$ \\
-xlmr $|$ mlp $|$ 7-cls & $0.163 \pm .004$ & $\mathbf{0.315 \pm .014}$ & $0.241 \pm .007$ & $\mathbf{0.315 \pm .017}$ \\
-minilm $|$ logreg $|$ 7-cls & $0.167 \pm .000$ & $0.239 \pm .000$ & $0.251 \pm .000$ & $0.238 \pm .000$ \\
-minilm $|$ mlp $|$ 7-cls & $0.186 \pm .007$ & $0.303 \pm .015$ & $0.247 \pm .009$ & $0.309 \pm .019$ \\
+majority$|$7-cls & $.156\!\pm\!.000$ & $.228\!\pm\!.000$ & $.250\!\pm\!.000$ & $.263\!\pm\!.000$ \\
+xlmr$|$logreg$|$7-cls & $.169\!\pm\!.000$ & $.261\!\pm\!.000$ & $.251\!\pm\!.000$ & $.261\!\pm\!.000$ \\
+xlmr$|$mlp$|$7-cls & $.163\!\pm\!.004$ & $\mathbf{.315\!\pm\!.014}$ & $.241\!\pm\!.007$ & $\mathbf{.315\!\pm\!.017}$ \\
+minilm$|$logreg$|$7-cls & $.167\!\pm\!.000$ & $.239\!\pm\!.000$ & $.251\!\pm\!.000$ & $.238\!\pm\!.000$ \\
+minilm$|$mlp$|$7-cls & $.186\!\pm\!.007$ & $.303\!\pm\!.015$ & $.247\!\pm\!.009$ & $.309\!\pm\!.019$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -118,14 +119,14 @@ Table~\ref{tab:ablations} shows ablations on \texttt{xlmr | mlp} (12-class): rem
 \centering
 \caption{Ablations on \texttt{xlmr | mlp} (\texttt{task2\_ablations.csv}).}
 \label{tab:ablations}
-\footnotesize
+\scriptsize
 \begin{tabular}{lcccc}
 \toprule
-Setting & Qwen F1 & Human F1 & Qwen UAR & Human UAR \\
+Setting & Qwen F1 & Hum. F1 & Qwen UAR & Hum. UAR \\
 \midrule
-Full (mean, weights) & $0.100 \pm .012$ & $0.172 \pm .002$ & $0.141 \pm .000$ & $0.178 \pm .005$ \\
-No class weights & $0.089 \pm .000$ & $0.154 \pm .005$ & $0.143 \pm .000$ & $0.162 \pm .004$ \\
-CLS pooling & $0.090 \pm .001$ & $0.173 \pm .006$ & $0.137 \pm .001$ & $0.179 \pm .003$ \\
+Full (mean, wts) & $.100\!\pm\!.012$ & $.172\!\pm\!.002$ & $.141\!\pm\!.000$ & $.178\!\pm\!.005$ \\
+No class weights & $.089\!\pm\!.000$ & $.154\!\pm\!.005$ & $.143\!\pm\!.000$ & $.162\!\pm\!.004$ \\
+CLS pooling & $.090\!\pm\!.001$ & $.173\!\pm\!.006$ & $.137\!\pm\!.001$ & $.179\!\pm\!.003$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -136,14 +137,14 @@ Table~\ref{tab:noisy} evaluates forward loss correction on held-out human labels
 \centering
 \caption{Noisy-label learning on held-out human labels (\texttt{advanced\_noisy\_labels.csv}, \texttt{advanced\_per\_class\_f1.csv}).}
 \label{tab:noisy}
-\footnotesize
+\scriptsize
 \begin{tabular}{lccccc}
 \toprule
-Method & Macro-F1 & UAR & Sad & Happy & Neutral \\
+Method & Macro-F1 & UAR & Sad & Happy & Neut. \\
 \midrule
-Qwen, plain & $0.100 \pm .012$ & $0.141 \pm .000$ & $0.117$ & $0.085$ & $0.616$ \\
-Qwen, forward-corr. & $0.119 \pm .016$ & $0.114 \pm .005$ & $0.339$ & $0.212$ & $0.133$ \\
-Human labels (ref.) & $0.172 \pm .002$ & $0.178 \pm .005$ & $0.378$ & $0.378$ & $0.464$ \\
+Qwen, plain & $.100\!\pm\!.012$ & $.141\!\pm\!.000$ & $.117$ & $.085$ & $.616$ \\
+Qwen, fwd-corr. & $.119\!\pm\!.016$ & $.114\!\pm\!.005$ & $.339$ & $.212$ & $.133$ \\
+Human (ref.) & $.172\!\pm\!.002$ & $.178\!\pm\!.005$ & $.378$ & $.378$ & $.464$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -162,16 +163,16 @@ Table~\ref{tab:genre} summarizes genre classification (\texttt{task3\_genre.csv}
 \centering
 \caption{Genre classification (\texttt{task3\_genre.csv}; Qwen is \texttt{n/a}).}
 \label{tab:genre}
-\footnotesize
-\begin{tabular}{lcccc}
+\scriptsize
+\begin{tabular}{lccc}
 \toprule
-Experiment & Qwen F1/UAR & Human F1 & Human UAR \\
+Experiment & Qwen & Human F1 & Human UAR \\
 \midrule
-xlmr $|$ logreg $|$ clip & n/a & $0.415 \pm .000$ & $0.461 \pm .000$ \\
-xlmr $|$ mlp $|$ clip & n/a & $0.417 \pm .003$ & $0.464 \pm .005$ \\
-minilm $|$ logreg $|$ clip & n/a & $0.373 \pm .000$ & $0.387 \pm .000$ \\
-minilm $|$ mlp $|$ clip & n/a & $0.389 \pm .007$ & $0.413 \pm .013$ \\
-All models $|$ ep.-avgprob/vote & n/a & $0.429 \pm .000$ & $0.500 \pm .000$ \\
+xlmr$|$logreg$|$clip & n/a & $.415\!\pm\!.000$ & $.461\!\pm\!.000$ \\
+xlmr$|$mlp$|$clip & n/a & $.417\!\pm\!.003$ & $.464\!\pm\!.005$ \\
+minilm$|$logreg$|$clip & n/a & $.373\!\pm\!.000$ & $.387\!\pm\!.000$ \\
+minilm$|$mlp$|$clip & n/a & $.389\!\pm\!.007$ & $.413\!\pm\!.013$ \\
+All$|$ep.-avgprob/vote & n/a & $.429\!\pm\!.000$ & $.500\!\pm\!.000$ \\
 \bottomrule
 \end{tabular}
 \end{table}
