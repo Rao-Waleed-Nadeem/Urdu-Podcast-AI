@@ -1,5 +1,5 @@
 \documentclass[conference]{IEEEtran}
-\usepackage{graphicx,booktabs,amsmath}
+\usepackage{graphicx,booktabs,amsmath,url}
 \graphicspath{{../outputs/figures/}{figures/}{./}}
 \setlength{\textfloatsep}{6pt plus 1pt minus 2pt}
 \setlength{\floatsep}{5pt plus 1pt minus 2pt}
@@ -201,12 +201,12 @@ Fig.~\ref{fig:trend_biz} and Fig.~\ref{fig:trans_edu} illustrate 5-minute emotio
 \end{figure}
 
 \subsection{Application}
-We packaged \texttt{app/model.pt} (\texttt{xlmr} MLP, 809\,KB) into a Streamlit app (\texttt{app/app.py}) that accepts an episode CSV (\texttt{start\_s}, \texttt{transcript}), predicts clip emotions, and plots 5-minute emotion shares and a clip timeline. Locally, we tested the held-out episode from \texttt{holdout.txt} (\texttt{originals/0272.csv}, 150 clips): all predictions, the downloadable CSV, the 5-minute emotion share chart, and the per-clip timeline rendered with zero errors in $47.54$\,s on CPU (under the 2-minute target; Fig.~\ref{fig:app}). Because \texttt{xlm-roberta-base} is 1.03\,GB, loading it with PyTorch may exceed Streamlit Community Cloud's 1\,GB free-tier RAM, in which case running from Colab via a free tunnel is recommended. (Deployment link to be added upon hosting.)
+We packaged \texttt{app/model.pt} (\texttt{xlmr} MLP, 809\,KB) into a Streamlit app (\texttt{app/app.py}) deployed at \url{https://urdu-podcast-ai-zvvrcz5azdosbxquxq2yg6.streamlit.app/} (source: \url{https://github.com/Rao-Waleed-Nadeem/Urdu-Podcast-AI}). The app accepts an episode CSV (\texttt{start\_s}, \texttt{transcript}), predicts clip emotions, and plots 5-minute emotion shares and a per-clip timeline. On the held-out episode from \texttt{holdout.txt} (\texttt{originals/0272.csv}, 150 clips), all predictions, the downloadable CSV, and both charts rendered with zero errors in $47.54$\,s locally on CPU and within $66$\,s on Streamlit Community Cloud (under the 2-minute target, without exceeding free-tier memory; Fig.~\ref{fig:app}).
 
 \begin{figure}[h]
 \centering
 \includegraphics[height=3.6cm,keepaspectratio]{streamlit_holdout_0272.png}
-\caption{Streamlit app predictions and 5-minute trends on held-out episode 0272 ($47.54$\,s).}
+\caption{Live Streamlit Cloud app on held-out episode 0272 ($\le 66$\,s).}
 \label{fig:app}
 \end{figure}
 
