@@ -1,0 +1,6 @@
+data/
+originals/
+outputs/
+*.csv
+*.mp3
+*.npz

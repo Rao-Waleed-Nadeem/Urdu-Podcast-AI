@@ -1,0 +1,9 @@
+torch
+transformers
+sentencepiece
+scikit-learn
+scipy
+pandas
+numpy
+matplotlib
+streamlit

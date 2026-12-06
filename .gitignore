@@ -1,0 +1,9 @@
+data/
+originals/
+outputs/
+*.csv
+*.mp3
+*.npz
+.venv/
+__pycache__/
+*.pyc

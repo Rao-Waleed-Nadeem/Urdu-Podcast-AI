@@ -1,0 +1,247 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx,booktabs,amsmath}
+\graphicspath{{../outputs/figures/}{figures/}{./}}
+\setlength{\textfloatsep}{6pt plus 1pt minus 2pt}
+\setlength{\floatsep}{5pt plus 1pt minus 2pt}
+\setlength{\intextsep}{5pt plus 1pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{0pt}
+
+\begin{document}
+\title{Emotion, Genre, and Time Trends in Urdu Podcasts}
+\author{\IEEEauthorblockN{Waleed Nadeem}\IEEEauthorblockA{FAST-NUCES, Faisalabad}}
+\maketitle
+
+\begin{abstract}
+We study emotion recognition, podcast genre classification, and 5-minute temporal emotion trends across 562 Urdu podcast clips from 4 episodes (3 Business, 1 Education). Using frozen multilingual sentence embeddings (\texttt{xlm-roberta-base} and \texttt{paraphrase-multilingual-MiniLM-L12-v2}) with leave-one-episode-out (LOEO) cross-validation over 3 seeds, we compare models trained on human annotations against weak Qwen labels and evaluate forward loss correction ($p(\text{qwen}) = p(\text{true}) \times T$) for learning from noisy labels. On 12-class human emotion labels, an \texttt{xlmr} MLP achieves $0.172 \pm 0.002$ macro-F1 ($0.178 \pm 0.005$ UAR), improving to $0.315 \pm 0.014$ macro-F1 when collapsed to 7 classes. Forward loss correction raises macro-F1 over plain Qwen training ($0.100 \to 0.119$) but lowers UAR ($0.141 \to 0.114$) and remains well below human-label training because Qwen predicts \texttt{neutral} on almost all clips. Genre classification reaches $0.429$ episode-level macro-F1 ($0.768$ F1 on Business, $0.000$ on Education due to having only one Education episode). Finally, we package the best model in a Streamlit app for interactive episode-level inference and trend visualization.
+\end{abstract}
+
+\section{Problem}
+Podcasts in Urdu exhibit rich code-switching and conversational emotion shifts. We address four tasks on 562 segmented podcast clips: (1) quantifying how human transcript corrections alter multilingual text embeddings and downstream emotion accuracy; (2) 12-class and 7-class clip-level emotion classification, comparing weak Qwen labels against reviewed human labels and testing noisy-label forward loss correction; (3) clip-level and episode-level podcast genre classification; and (4) analyzing 5-minute emotion time trends and state transitions across genres.
+
+\section{Data}
+The dataset comprises 562 clips across 4 episodes (\texttt{run\_info.json}), summarized in Table~\ref{tab:data}. All clips have reviewed human labels (\texttt{reviewed=TRUE}), Qwen weak labels, and both original (\texttt{originals/}) and corrected human transcripts (\texttt{data/}; episode 0271's annotated file lacked \texttt{transcript}, so original transcripts were sourced from \texttt{originals/}).
+
+\begin{table}[h]
+\centering
+\caption{Dataset summary from \texttt{data\_summary.csv}.}
+\label{tab:data}
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+Episode & Genre & Clips & Human & Qwen & Orig. \\
+\midrule
+0269 (BCCI) & Business & 100 & 100 & 100 & 100 \\
+0270 (Iftikhar Arif) & Education & 129 & 129 & 129 & 129 \\
+0271 (Khaadi) & Business & 183 & 183 & 183 & 183 \\
+0272 (AKD) & Business & 150 & 150 & 150 & 150 \\
+\midrule
+Total & 2 genres & 562 & 562 & 562 & 562 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Known Data Issues:} First, only 4 episodes are available (3 Business, 1 Education), which limits genre generalization. Second, human emotion labels are heavily imbalanced: \texttt{neutral} (256), \texttt{sad} (175), \texttt{happy} (105), \texttt{disgust} (12), \texttt{hopeful} (7), \texttt{sympathetic} (4), and \texttt{excited} (3), while 5 classes (\texttt{surprise}, \texttt{fear}, \texttt{anger}, \texttt{contempt}, \texttt{sarcastic}) have 0 human clips. Third, Qwen labels are overwhelmingly \texttt{neutral} (e.g., 183/183 in episode 0271 and 96/100 in episode 0269), yielding 0.922 recall on human \texttt{neutral} but only 0.006 on \texttt{sad}, 0.019 on \texttt{happy}, and 0.000 on \texttt{disgust}, \texttt{excited}, \texttt{hopeful}, and \texttt{sympathetic} (\texttt{task2\_qwen\_misses.csv}).
+
+\section{Method}
+We extract frozen text representations from two encoders: \texttt{xlm-roberta-base} (\texttt{xlmr}, 768-d) and \texttt{sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2} (\texttt{minilm}, 384-d), using mean pooling over attention-masked tokens (and CLS pooling as an ablation). We evaluate deterministic Logistic Regression (\texttt{logreg}, seed std $= 0$) and a PyTorch MLP (Linear--ReLU--Dropout(0.3)--Linear, hidden size 256, class-weighted cross-entropy) across 3 seeds ($13, 42, 2026$).
+
+Because there are $\le 8$ episodes, we use leave-one-episode-out (LOEO) cross-validation (4 folds) and report macro-F1 and unweighted average recall (UAR) on out-of-fold predictions, averaged over classes present in the true labels. The best model is selected by validation score (\texttt{xlmr} + \texttt{mlp}). For the 7-class setting, we apply the 12-to-7 mapping: \texttt{excited}, \texttt{hopeful} $\to$ \texttt{happy}; \texttt{sympathetic} $\to$ \texttt{sad}; \texttt{contempt} $\to$ \texttt{disgust}; \texttt{sarcastic} $\to$ \texttt{anger}; and Qwen \texttt{happiness}/\texttt{sadness} are renamed to \texttt{happy}/\texttt{sad}. Note that the assignment specification mentions 12 and 13 genres while listing 14 names; only the 2 genres present in our data (\texttt{Business}, \texttt{Education}) are evaluated.
+
+\textbf{Hypothesis (Noisy-Label Learning):} We hypothesize that training on noisy Qwen labels with forward loss correction, $p(\text{qwen}) = p(\text{true}) \times T$, where the noise-transition matrix $T$ is estimated from human and Qwen labels on the training episodes only, yields higher macro-F1 on held-out human labels than training on raw Qwen labels.
+
+\section{Experiments and Results}
+
+\subsection{Embeddings}
+Across 562 clips, 77 transcripts changed between \texttt{originals/} and \texttt{data/} (\texttt{task1\_embedding\_change.csv}). For \texttt{xlmr}, the mean cosine distance on changed clips was $0.00155$ (max $0.02354$), whereas \texttt{minilm} showed larger shifts (mean $0.18138$, max $0.67187$). Table~\ref{tab:task1} compares downstream 12-class emotion performance using original vs.\ corrected transcripts: transcript correction improves \texttt{xlmr} MLP human macro-F1 from $0.167 \pm 0.004$ to $0.172 \pm 0.002$ (UAR $0.169 \to 0.178$), whereas \texttt{minilm} \texttt{logreg} drops from $0.168$ to $0.139$. Fig.~\ref{fig:ae} shows the autoencoder projection of \texttt{xlmr} embeddings by emotion.
+
+\begin{table}[h]
+\centering
+\caption{Original vs.\ corrected transcripts (\texttt{task1\_original\_vs\_corrected.csv}).}
+\label{tab:task1}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Experiment & Qwen F1 & Human F1 & Qwen UAR & Human UAR \\
+\midrule
+xlmr $|$ logreg $|$ orig & $0.097 \pm .000$ & $0.151 \pm .000$ & $0.144 \pm .000$ & $0.153 \pm .000$ \\
+xlmr $|$ logreg $|$ corr & $0.097 \pm .000$ & $0.145 \pm .000$ & $0.144 \pm .000$ & $0.147 \pm .000$ \\
+xlmr $|$ mlp $|$ orig & $0.102 \pm .013$ & $0.167 \pm .004$ & $0.142 \pm .001$ & $0.169 \pm .004$ \\
+xlmr $|$ mlp $|$ corr & $0.100 \pm .012$ & $\mathbf{0.172 \pm .002}$ & $0.141 \pm .000$ & $\mathbf{0.178 \pm .005}$ \\
+minilm $|$ logreg $|$ orig & $0.096 \pm .000$ & $0.168 \pm .000$ & $0.144 \pm .000$ & $0.173 \pm .000$ \\
+minilm $|$ logreg $|$ corr & $0.096 \pm .000$ & $0.139 \pm .000$ & $0.144 \pm .000$ & $0.145 \pm .000$ \\
+minilm $|$ mlp $|$ orig & $0.097 \pm .006$ & $0.169 \pm .009$ & $0.143 \pm .003$ & $0.172 \pm .009$ \\
+minilm $|$ mlp $|$ corr & $0.097 \pm .006$ & $0.166 \pm .004$ & $0.142 \pm .004$ & $0.171 \pm .003$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[height=3.3cm,keepaspectratio]{ae_xlmr_emotion.png}
+\caption{Autoencoder 2D projection of \texttt{xlmr} embeddings colored by human emotion.}
+\label{fig:ae}
+\end{figure}
+
+\subsection{Emotion}
+Qwen-vs-human agreement is low (\texttt{task2\_agreement.csv}): $0.425$ ($\kappa = -0.014$) in the 12-class space and $0.427$ ($\kappa = -0.011$) when collapsed to 7 classes, indicating worse-than-chance agreement beyond majority-class overlap.
+
+Table~\ref{tab:task2_main} reports main 12-class and 7-class results. On human labels, \texttt{xlmr | mlp} achieves the highest scores in both 12-class ($0.172 \pm 0.002$ F1, $0.178 \pm 0.005$ UAR) and 7-class ($0.315 \pm 0.014$ F1, $0.315 \pm 0.017$ UAR) settings, outperforming the majority baseline ($0.129$ and $0.228$ F1).
+
+\begin{table}[h]
+\centering
+\caption{Main emotion classification results (\texttt{task2\_main.csv}).}
+\label{tab:task2_main}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Experiment & Qwen F1 & Human F1 & Qwen UAR & Human UAR \\
+\midrule
+majority $|$ 12-class & $0.089 \pm .000$ & $0.129 \pm .000$ & $0.143 \pm .000$ & $0.150 \pm .000$ \\
+xlmr $|$ logreg $|$ 12-cls & $0.097 \pm .000$ & $0.145 \pm .000$ & $0.144 \pm .000$ & $0.147 \pm .000$ \\
+xlmr $|$ mlp $|$ 12-cls & $0.100 \pm .012$ & $\mathbf{0.172 \pm .002}$ & $0.141 \pm .000$ & $\mathbf{0.178 \pm .005}$ \\
+minilm $|$ logreg $|$ 12-cls & $0.096 \pm .000$ & $0.139 \pm .000$ & $0.144 \pm .000$ & $0.145 \pm .000$ \\
+minilm $|$ mlp $|$ 12-cls & $0.097 \pm .006$ & $0.166 \pm .004$ & $0.142 \pm .004$ & $0.171 \pm .003$ \\
+\midrule
+majority $|$ 7-class & $0.156 \pm .000$ & $0.228 \pm .000$ & $0.250 \pm .000$ & $0.263 \pm .000$ \\
+xlmr $|$ logreg $|$ 7-cls & $0.169 \pm .000$ & $0.261 \pm .000$ & $0.251 \pm .000$ & $0.261 \pm .000$ \\
+xlmr $|$ mlp $|$ 7-cls & $0.163 \pm .004$ & $\mathbf{0.315 \pm .014}$ & $0.241 \pm .007$ & $\mathbf{0.315 \pm .017}$ \\
+minilm $|$ logreg $|$ 7-cls & $0.167 \pm .000$ & $0.239 \pm .000$ & $0.251 \pm .000$ & $0.238 \pm .000$ \\
+minilm $|$ mlp $|$ 7-cls & $0.186 \pm .007$ & $0.303 \pm .015$ & $0.247 \pm .009$ & $0.309 \pm .019$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ablations} shows ablations on \texttt{xlmr | mlp} (12-class): removing class weights drops human macro-F1 from $0.172$ to $0.154$ (UAR $0.178 \to 0.162$), confirming their importance under class imbalance. CLS pooling ($0.173 \pm 0.006$ F1, $0.179 \pm 0.003$ UAR) performs comparably to mean pooling.
+
+\begin{table}[h]
+\centering
+\caption{Ablations on \texttt{xlmr | mlp} (\texttt{task2\_ablations.csv}).}
+\label{tab:ablations}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Setting & Qwen F1 & Human F1 & Qwen UAR & Human UAR \\
+\midrule
+Full (mean, weights) & $0.100 \pm .012$ & $0.172 \pm .002$ & $0.141 \pm .000$ & $0.178 \pm .005$ \\
+No class weights & $0.089 \pm .000$ & $0.154 \pm .005$ & $0.143 \pm .000$ & $0.162 \pm .004$ \\
+CLS pooling & $0.090 \pm .001$ & $0.173 \pm .006$ & $0.137 \pm .001$ & $0.179 \pm .003$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:noisy} evaluates forward loss correction on held-out human labels (\texttt{advanced\_noisy\_labels.csv}). Forward correction increases macro-F1 from $0.100 \pm 0.012$ to $0.119 \pm 0.016$ by boosting \texttt{sad} F1 ($0.117 \to 0.339$) and \texttt{happy} F1 ($0.085 \to 0.212$), but collapses \texttt{neutral} F1 ($0.616 \to 0.133$) and lowers UAR ($0.141 \to 0.114$), remaining far below human-label training ($0.172$). Per-class F1 of the best human model (\texttt{best\_emotion\_model\_per\_class.csv}, Fig.~\ref{fig:cm_emo}) is $0.464$ for \texttt{neutral} (256), $0.378$ for \texttt{sad} (175), $0.378$ for \texttt{happy} (105), and $0.000$ for \texttt{disgust} (12), \texttt{hopeful} (7), \texttt{sympathetic} (4), and \texttt{excited} (3).
+
+\begin{table}[h]
+\centering
+\caption{Noisy-label learning on held-out human labels (\texttt{advanced\_noisy\_labels.csv}, \texttt{advanced\_per\_class\_f1.csv}).}
+\label{tab:noisy}
+\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+Method & Macro-F1 & UAR & Sad & Happy & Neutral \\
+\midrule
+Qwen, plain & $0.100 \pm .012$ & $0.141 \pm .000$ & $0.117$ & $0.085$ & $0.616$ \\
+Qwen, forward-corr. & $0.119 \pm .016$ & $0.114 \pm .005$ & $0.339$ & $0.212$ & $0.133$ \\
+Human labels (ref.) & $0.172 \pm .002$ & $0.178 \pm .005$ & $0.378$ & $0.378$ & $0.464$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[height=3.3cm,keepaspectratio]{best_emotion_model.png}
+\caption{Confusion matrix of the best emotion model (\texttt{xlmr | mlp}).}
+\label{fig:cm_emo}
+\end{figure}
+
+\subsection{Genre}
+Table~\ref{tab:genre} summarizes genre classification (\texttt{task3\_genre.csv}). Qwen columns are \texttt{n/a} because Qwen provides emotion labels only, not podcast genres. At the clip level, \texttt{xlmr | mlp} achieves $0.417 \pm 0.003$ macro-F1 ($0.464 \pm 0.005$ UAR). Episode-level aggregation (\texttt{avgprob} and \texttt{vote}) yields $0.429 \pm 0.000$ macro-F1 ($0.500 \pm 0.000$ UAR) across all models. Per-class F1 (\texttt{best\_genre\_model\_per\_class.csv}, Fig.~\ref{fig:cm_gen}) is $0.768$ for \texttt{Business} (433 clips) and $0.000$ for \texttt{Education} (129 clips): under LOEO, episode 0270 (the sole Education episode) is always predicted as \texttt{Business} (\texttt{task3\_episode\_predictions.csv}) because \texttt{Education} is absent from its training folds.
+
+\begin{table}[h]
+\centering
+\caption{Genre classification (\texttt{task3\_genre.csv}; Qwen is \texttt{n/a}).}
+\label{tab:genre}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Experiment & Qwen F1/UAR & Human F1 & Human UAR \\
+\midrule
+xlmr $|$ logreg $|$ clip & n/a & $0.415 \pm .000$ & $0.461 \pm .000$ \\
+xlmr $|$ mlp $|$ clip & n/a & $0.417 \pm .003$ & $0.464 \pm .005$ \\
+minilm $|$ logreg $|$ clip & n/a & $0.373 \pm .000$ & $0.387 \pm .000$ \\
+minilm $|$ mlp $|$ clip & n/a & $0.389 \pm .007$ & $0.413 \pm .013$ \\
+All models $|$ ep.-avgprob/vote & n/a & $0.429 \pm .000$ & $0.500 \pm .000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[height=3.0cm,keepaspectratio]{best_genre_model.png}
+\caption{Genre confusion matrix (\texttt{xlmr | mlp}).}
+\label{fig:cm_gen}
+\end{figure}
+
+\subsection{Trends}
+Fig.~\ref{fig:trend_biz} and Fig.~\ref{fig:trans_edu} illustrate 5-minute emotion shares and transitions. Qwen and human trends diverge sharply (\texttt{task4\_qwen\_vs\_human\_disagreement.csv}): Qwen over-predicts \texttt{neutral} share relative to human labels (human $-$ Qwen $= -0.425$ in Business, $-0.674$ in Education) while under-representing \texttt{sad} ($+0.296$ Business, $+0.302$ Education) and \texttt{happy} ($+0.141$ Business, $+0.302$ Education). Exploratory bin-level permutation tests (\texttt{task4\_permutation\_human.csv}, \texttt{task4\_permutation\_qwen.csv}) show a difference between these episodes for human labels ($\text{stat} = 0.3533, p = 0.0018$) but not Qwen ($\text{stat} = 0.0589, p = 0.1890$); however, as flagged in the tables, these bin-level tests are \textbf{EXPLORATORY} for these 4 episodes only and are not valid genre-level claims.
+
+\begin{figure}[h]
+\centering
+\includegraphics[height=3.3cm,keepaspectratio]{trend_human_Business.png}
+\caption{Human emotion share per 5-minute bin in Business episodes.}
+\label{fig:trend_biz}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[height=3.3cm,keepaspectratio]{transition_human_Education.png}
+\caption{Human emotion transition matrix in Education (episode 0270).}
+\label{fig:trans_edu}
+\end{figure}
+
+\subsection{Application}
+We packaged \texttt{app/model.pt} (\texttt{xlmr} MLP, 809\,KB) into a Streamlit app (\texttt{app/app.py}) that accepts an episode CSV (\texttt{start\_s}, \texttt{transcript}), predicts clip emotions, and plots 5-minute emotion shares and a clip timeline. Locally, we tested the held-out episode from \texttt{holdout.txt} (\texttt{originals/0272.csv}, 150 clips): all predictions, the downloadable CSV, the 5-minute emotion share chart, and the per-clip timeline rendered with zero errors in $47.54$\,s on CPU (under the 2-minute target; Fig.~\ref{fig:app}). Because \texttt{xlm-roberta-base} is 1.03\,GB, loading it with PyTorch may exceed Streamlit Community Cloud's 1\,GB free-tier RAM, in which case running from Colab via a free tunnel is recommended. (Deployment link to be added upon hosting.)
+
+\begin{figure}[h]
+\centering
+\includegraphics[height=3.6cm,keepaspectratio]{streamlit_holdout_0272.png}
+\caption{Streamlit app predictions and 5-minute trends on held-out episode 0272 ($47.54$\,s).}
+\label{fig:app}
+\end{figure}
+
+\section{Error Analysis}
+Table~\ref{tab:errors} lists 10 of the 20 highest-confidence misclassifications from \texttt{error\_analysis.csv} (confidences $0.957$--$0.992$). Notably, 9 of the 10 occur in Business episode 0271, where the model frequently confuses \texttt{neutral} with \texttt{sad} or \texttt{sad}/\texttt{happy} with \texttt{neutral}. The \texttt{my\_explanation} column in \texttt{error\_analysis.csv} is intentionally left blank for the student to complete after listening to the corresponding audio clips.
+
+\begin{table}[h]
+\centering
+\caption{Top 10 high-confidence errors from \texttt{error\_analysis.csv} (\texttt{my\_explanation} left for student audio review).}
+\label{tab:errors}
+\footnotesize
+\begin{tabular}{cccccc}
+\toprule
+Ep. & Seg. & Human & Qwen & Pred. & Conf. \\
+\midrule
+0271 & 158 & happy & neutral & neutral & 0.992 \\
+0270 & 87 & neutral & neutral & happy & 0.991 \\
+0271 & 120 & neutral & neutral & sad & 0.985 \\
+0271 & 124 & neutral & neutral & sad & 0.982 \\
+0271 & 59 & sad & neutral & neutral & 0.975 \\
+0271 & 148 & neutral & neutral & sad & 0.973 \\
+0271 & 78 & sad & neutral & neutral & 0.973 \\
+0271 & 146 & sad & neutral & neutral & 0.964 \\
+0271 & 137 & happy & neutral & neutral & 0.962 \\
+0271 & 139 & neutral & neutral & sad & 0.957 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Limitations}
+Our hypothesis on forward loss correction is only \textbf{partially supported} and represents a valid negative result: while macro-F1 rose from $0.100$ to $0.119$, UAR fell from $0.141$ to $0.114$, and performance remained well below human-label training ($0.172$). Because Qwen predicts \texttt{neutral} on nearly all clips (92.2\% recall on \texttt{neutral}, $<2\%$ on \texttt{sad}/\texttt{happy}), the estimated noise matrix $T$ carries too little signal to recover minority emotions. Key limitations include: (1) only 4 episodes (3 Business, 1 Education), making held-out \texttt{Education} impossible to predict in LOEO; (2) zero support in 5 of 12 emotion classes; (3) exploratory bin-level permutation tests cannot support general genre claims; and (4) text-only embeddings miss acoustic prosody.
+
+\section{Conclusion}
+On 562 Urdu podcast clips, \texttt{xlmr} MLP with class weights and corrected transcripts achieves the best human emotion recognition ($0.172$ 12-class F1, $0.315$ 7-class F1), while weak Qwen labels and forward correction struggle due to severe \texttt{neutral} collapse. Future work should add more episodes per genre and incorporate acoustic features.
+
+\section*{Acknowledgment}
+AI assistants were used to help with code and drafting; the author reviewed the work.
+\end{document}
